@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Finger Counter</title>
+
+  <!-- MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <h1>✋ Finger Counter</h1>
+
+  <div class="container">
+    <video id="video" autoplay></video>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div id="count">Fingers: 0</div>
+
+
+  <div class="content">
+    <h2>scrollable content</h2>
+    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Delectus, doloremque nam. Ipsum officia, perferendis quod perspiciatis quas reiciendis obcaecati, eum magni quisquam facilis distinctio laudantium saepe nostrum accusantium molestias aspernatur.</p>
+
+    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Officiis quae, architecto delectus doloremque, commodi sint totam sapiente possimus doloribus adipisci illo blanditiis, suscipit dignissimos sit laborum nam nostrum officia molestias!
+    Optio quam distinctio perspiciatis aliquam itaque, at aperiam aliquid minus voluptatem nostrum dolorum eos esse dicta dolor! Aspernatur ea commodi beatae magni, ipsam libero voluptatum culpa temporibus, esse aliquid dolores!
+    Libero nesciunt voluptatem possimus assumenda similique! Illo, dolorem voluptatem non dolore officia veritatis. Molestias soluta facilis iste nulla harum saepe, deleniti maiores architecto doloremque repudiandae accusamus maxime voluptas hic! Ab?
+    A earum quasi alias, exercitationem hic labore nesciunt dolores nemo, ducimus iusto similique minus, quidem maiores quibusdam consequuntur. Est optio earum delectus debitis velit, vel amet cum natus eius nobis.
+    Nostrum sit fugit consectetur veritatis ex odit, modi, et cupiditate eaque molestias architecto rem facilis vel repellendus numquam. Temporibus quam molestiae at nihil libero. Accusamus quasi ea incidunt molestiae voluptatum.
+    Doloremque, quasi, cum reiciendis aperiam ad ducimus adipisci obcaecati tenetur rerum mollitia suscipit eveniet inventore nam ipsa ab vero commodi dolores labore. Dicta, fugit. Itaque cupiditate nobis quam ad? Quod!
+    Porro architecto aliquid cum, necessitatibus animi soluta! Repellat consectetur doloribus, minus amet veritatis voluptates! Inventore fugit excepturi et sit aut voluptate! Aliquid blanditiis officia sapiente! Modi odio hic possimus nobis!
+    Asperiores voluptatem dicta iure adipisci consequatur architecto ratione minus. Sed, fuga accusantium laudantium inventore maxime eveniet quia repellendus totam reprehenderit neque veritatis amet quam illum! Sed quisquam eligendi consequatur iure!
+    Excepturi eveniet iste ipsam, eius quod, assumenda culpa error nesciunt sapiente ab nostrum ut minus at reiciendis fuga doloribus harum sed consectetur in sequi temporibus hic aliquid dicta! Necessitatibus, voluptate.
+    Enim obcaecati dolores tempore minima suscipit? Odio commodi a iste autem doloribus velit magni, soluta magnam dolores, reiciendis dolore expedita sunt quisquam qui, est eos animi repellendus hic iure error.</p>
+    
+    <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Veniam tenetur expedita sapiente qui voluptates quas doloribus quae? Incidunt consequatur suscipit nemo, quis sit quibusdam autem nihil quisquam at maiores maxime.
+    Accusantium nesciunt rem eaque esse sed atque praesentium provident itaque expedita pariatur, voluptatum ipsa! Fugit itaque vitae nostrum facere, aspernatur atque voluptatem quidem quam numquam? Ullam hic assumenda modi consequuntur!
+    Dolorem, optio. Amet quis tenetur possimus facere odit culpa neque omnis deleniti accusantium ratione aliquam quasi, quibusdam eum illo facilis ducimus quia consectetur, optio, error suscipit tempora incidunt architecto! Reprehenderit.
+    Suscipit hic atque fugiat reprehenderit exercitationem nam porro nulla saepe, maiores eos voluptate, officia doloribus quae ullam? Perspiciatis quos ipsum dolor necessitatibus sint fugit ipsam dignissimos dolorum facere! Maxime, doloremque!
+    Quo provident nam vel rerum eos adipisci molestiae sit. Pariatur necessitatibus vitae iure consequatur odit id commodi nam! Nostrum repellat nihil unde quam at possimus iure assumenda perspiciatis, animi distinctio!
+    A cum vero, quaerat necessitatibus nostrum magnam deserunt cupiditate incidunt iure sapiente fugit inventore voluptates molestias illo aliquam quidem, soluta exercitationem iusto tempora, porro optio numquam repellat nesciunt nulla. Cupiditate!
+    Iure obcaecati, maiores minus laborum, molestias, voluptatibus corporis expedita qui quisquam nulla voluptas quaerat sed et ullam. Amet sint aliquid eligendi veniam dolor officia eos non unde, architecto, temporibus excepturi?
+    Incidunt perferendis labore laudantium, voluptates, laborum dolor placeat modi, commodi fugiat dolorum impedit veniam doloribus tempore vitae corporis quaerat delectus sed dignissimos illum quia vero odio itaque quis. Beatae, fugit?
+    Nulla voluptatem doloremque animi quos, sapiente id fugiat hic neque veritatis obcaecati sint fugit, facere, molestias modi voluptates numquam. Itaque, voluptas quas ipsum aspernatur possimus quisquam culpa excepturi odit nisi.
+    Sint non voluptatem sapiente illo magnam? Esse excepturi eligendi quos? Vitae expedita in ipsum! Recusandae fugiat dolorem, laboriosam sint iste itaque incidunt nisi, porro magni quos id consequatur illum delectus!</p>
+
+    <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ipsam est officiis dolorum? Maiores, quis necessitatibus. Amet natus suscipit ratione accusantium consequuntur quod error adipisci, deserunt eius in, saepe atque eveniet?</p>
+    <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Fugit illum quod vitae non a quia beatae in dolor obcaecati laboriosam. Porro fugit doloribus sunt alias voluptas officia sit quos ipsum!</p>
+    
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Finger Logic Breakout</title>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="ui">
+        <h2>Finger Trigger Control</h2>
+        <button id="startBtn">Start Game</button>
+        <div class="status-box" id="indicator">
+            Current Action: <span id="actionLabel" class="highlight">WAITING</span>
+        </div>
+    </div>
+
+    <div id="container">
+        <canvas id="gameCanvas"></canvas>
+        <canvas id="debug-canvas"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const debugCanvas = document.getElementById("debug-canvas");
+        const debugCtx = debugCanvas.getContext("2d");
+        const actionLabel = document.getElementById("actionLabel");
+
+        canvas.width = 600;
+        canvas.height = 400;
+
+        let activeFingers = 0;
+        let paddleX = 250;
+        const paddleWidth = 100;
+        const ball = { x: 300, y: 200, dx: 4, dy: -4, radius: 8 };
+
+        // =======================
+        // HAND TRACKING LOGIC
+        // =======================
+        const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+
+        hands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 0,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+
+        hands.onResults((results) => {
+            debugCtx.save();
+            debugCtx.clearRect(0, 0, debugCanvas.width, debugCanvas.height);
+            debugCtx.translate(debugCanvas.width, 0);
+            debugCtx.scale(-1, 1);
+            debugCtx.drawImage(results.image, 0, 0, debugCanvas.width, debugCanvas.height);
+
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                const landmarks = results.multiHandLandmarks[0];
+                drawConnectors(debugCtx, landmarks, HAND_CONNECTIONS, {color: '#38bdf8', lineWidth: 2});
+                
+                activeFingers = countExtendedFingers(landmarks);
+            } else {
+                activeFingers = 0;
+            }
+            updateUI();
+            debugCtx.restore();
+        });
+
+        function countExtendedFingers(lm) {
+            let count = 0;
+            // Tips: Index(8), Middle(12), Ring(16), Pinky(20)
+            const tips = [8, 12, 16, 20];
+            const pips = [6, 10, 14, 18]; // Joints below tips
+
+            for(let i=0; i<4; i++) {
+                // If tip is higher (lower Y value) than the joint below it, it's extended
+                if(lm[tips[i]].y < lm[pips[i]].y) count++;
+            }
+            
+            // Simple Thumb Check
+            if (Math.abs(lm[4].x - lm[3].x) > 0.04) count++;
+
+            return count;
+        }
+
+        function updateUI() {
+            if (activeFingers > 0) {
+                actionLabel.innerText = "RIGHT (Finger Up)";
+                actionLabel.className = "highlight right-bg";
+            } else {
+                actionLabel.innerText = "LEFT (Fist/No Hand)";
+                actionLabel.className = "highlight left-bg";
+            }
+        }
+
+        // =======================
+        // GAME LOOP
+        // =======================
+        const videoElement = document.createElement('video');
+        const camera = new Camera(videoElement, {
+            onFrame: async () => { await hands.send({image: videoElement}); },
+            width: 640, height: 480
+        });
+
+        function gameLoop() {
+            // MOVE PADDLE
+            if (activeFingers > 0) {
+                if (paddleX < canvas.width - paddleWidth) paddleX += 8;
+            } else {
+                if (paddleX > 0) paddleX -= 8;
+            }
+
+            // BALL PHYSICS
+            ball.x += ball.dx; ball.y += ball.dy;
+            if(ball.x < 0 || ball.x > canvas.width) ball.dx *= -1;
+            if(ball.y < 0) ball.dy *= -1;
+            if(ball.y > canvas.height - 25 && ball.x > paddleX && ball.x < paddleX + paddleWidth) {
+                ball.dy *= -1;
+                ball.y = canvas.height - 26;
+            }
+            if(ball.y > canvas.height) { ball.x = 300; ball.y = 200; ball.dy = -4; }
+
+            // DRAW
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(paddleX, canvas.height - 20, paddleWidth, 12);
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI*2);
+            ctx.fill();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            camera.start();
+            gameLoop();
+            document.getElementById('startBtn').style.display = 'none';
+        });
+    </script>
+</body>
+</html>
